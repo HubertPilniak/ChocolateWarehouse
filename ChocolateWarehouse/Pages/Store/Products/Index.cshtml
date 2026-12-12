@@ -1,0 +1,237 @@
+﻿@page
+@model ChocolateWarehouse.Pages.Store.Products.IndexModel
+
+@{
+    ViewData["Title"] = "Mój magazyn";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h1 class="h3">Mój magazyn</h1>
+
+        <p class="text-muted">
+            Stan produktów znajdujących się w Twoim sklepie.
+        </p>
+    </div>
+
+    @if (Model.StatusMessage != null)
+    {
+        <div class="alert alert-success">
+            @Model.StatusMessage
+        </div>
+    }
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <!-- STATYSTYKI MAGAZYNU -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Produkty w magazynie
+                    </div>
+
+                    <div class="display-6">
+                        @Model.ProductCount
+                    </div>
+
+                    <small class="text-muted">
+                        różne produkty
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Sztuki
+                    </div>
+
+                    <div class="display-6">
+                        @Model.PiecesQuantity
+                    </div>
+
+                    <small class="text-muted">
+                        szt.
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Opakowania
+                    </div>
+
+                    <div class="display-6">
+                        @Model.PackagesQuantity
+                    </div>
+
+                    <small class="text-muted">
+                        opak.
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Masa produktów
+                    </div>
+
+                    <div class="display-6">
+                        @Model.KilogramsQuantity
+                    </div>
+
+                    <small class="text-muted">
+                        kg
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LISTA PRODUKTÓW -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+            <h2 class="h5 mb-0">Lista produktów</h2>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Produkt</th>
+                        <th>SKU</th>
+                        <th>Stan magazynowy</th>
+                        <th>Stan minimalny</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Products.Any())
+                    {
+                        @foreach (var item in Model.Products)
+                        {
+                            bool lowStock =
+                                item.MinimumQuantity > 0 &&
+                                item.Quantity <= item.MinimumQuantity;
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        @item.Product.Name
+                                    </strong>
+                                </td>
+
+                                <td>@item.Product.SKU</td>
+
+                                <td>
+                                    @item.Quantity @item.Product.Unit
+                                </td>
+
+                                <td>
+
+                                    <form method="post"
+                                          asp-page-handler="UpdateMinimum"
+                                          class="d-flex gap-2 align-items-center">
+
+                                        <input type="hidden"
+                                               name="productId"
+                                               value="@item.ProductId" />
+
+                                        <input type="number"
+                                               name="minimumQuantity"
+                                               value="@item.MinimumQuantity"
+                                               min="0"
+                                               class="form-control form-control-sm"
+                                               style="max-width: 100px" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-primary">
+                                            Zapisz
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                                <td>
+
+                                    @if (lowStock)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Niski stan
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Wystarczający stan
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5"
+                                class="text-center text-muted p-4">
+
+                                Twój magazyn jest pusty.
+
+                                <div class="mt-2">
+                                    <a asp-page="/Store/Orders/Create"
+                                       class="btn btn-sm btn-primary">
+                                        Złóż pierwsze zamówienie
+                                    </a>
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

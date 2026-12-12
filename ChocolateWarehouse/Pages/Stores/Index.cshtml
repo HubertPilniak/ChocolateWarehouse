@@ -1,0 +1,79 @@
+﻿@page
+@model ChocolateWarehouse.Pages.Stores.IndexModel
+
+@{
+    ViewData["Title"] = "Sklepy";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3">Sklepy</h1>
+            <p class="text-muted">Lista sklepów współpracujących z firmą.</p>
+        </div>
+
+        <a asp-page="Create" class="btn btn-primary">
+            + Dodaj sklep
+        </a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success">
+            @Model.StatusMessage
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Nazwa</th>
+                        <th>Adres</th>
+                        <th>E-mail</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Stores.Any())
+                    {
+                        @foreach (var store in Model.Stores)
+                        {
+                            <tr>
+                                <td>@store.Name</td>
+                                <td>@store.Address</td>
+                                <td>@store.Email</td>
+                                <td>
+                                    @if (store.IsActive)
+                                    {
+                                        <span class="badge bg-success">Aktywny</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Nieaktywny</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted p-4">
+                                Nie dodano jeszcze żadnych sklepów.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

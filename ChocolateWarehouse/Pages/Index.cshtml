@@ -1,0 +1,391 @@
+﻿@page
+@model ChocolateWarehouse.Pages.IndexModel
+@using ChocolateWarehouse.Models
+
+@{
+    ViewData["Title"] = Model.IsWarehouse
+        ? "Panel magazynowy"
+        : "Panel sklepu";
+}
+
+<div class="container-fluid">
+
+    @if (Model.StatusMessage is string message)
+    {
+        <div class="alert alert-success">
+            @message
+        </div>
+    }
+
+    @if (Model.IsWarehouse)
+    {
+        <!-- PANEL MAGAZYNU -->
+
+        <div class="mb-4">
+            <h1 class="h3">Panel magazynowy</h1>
+
+            <p class="text-muted">
+                Podsumowanie działalności magazynu centralnego.
+            </p>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted">Aktywne produkty</div>
+
+                        <div class="display-6">
+                            @Model.ProductCount
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted">Aktywne sklepy</div>
+
+                        <div class="display-6">
+                            @Model.ActiveStoresCount
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted">Aktywne zamówienia</div>
+
+                        <div class="display-6">
+                            @Model.ActiveOrdersCount
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- OSTATNIE OPERACJE MAGAZYNOWE -->
+
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">
+                    Ostatnie operacje magazynowe
+                </h2>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Produkt</th>
+                            <th>Operacja</th>
+                            <th>Zmiana</th>
+                            <th>Wykonał</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.RecentMovements.Any())
+                        {
+                            @foreach (var movement in Model.RecentMovements)
+                            {
+                                <tr>
+                                    <td>
+                                        @(movement.CreatedAtUtc
+                                            .ToLocalTime()
+                                            .ToString("dd.MM.yyyy HH:mm"))
+                                    </td>
+
+                                    <td>@movement.Product.Name</td>
+
+                                    <td>
+                                        @IndexModel.MovementLabel(
+                                            movement.MovementType)
+                                    </td>
+
+                                    <td class="@(movement.QuantityChange > 0
+                                        ? "text-success fw-semibold"
+                                        : "text-danger fw-semibold")">
+
+                                        @(movement.QuantityChange > 0 ? "+" : "")
+                                        @movement.QuantityChange
+                                        @movement.Product.Unit
+
+                                    </td>
+
+                                    <td>@movement.PerformedBy</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center text-muted p-4">
+                                    Brak zarejestrowanych operacji.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- PANEL SKLEPU -->
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h1 class="h3">Panel sklepu</h1>
+
+                <p class="text-muted mb-0">
+                    Podsumowanie zamówień i produktów wymagających uzupełnienia.
+                </p>
+            </div>
+
+            <a asp-page="/Store/Orders/Create"
+               class="btn btn-primary">
+
+                + Nowe zamówienie
+
+            </a>
+
+        </div>
+
+        <!-- STATYSTYKI -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <div class="text-muted">
+                            Produkty z niskim stanem
+                        </div>
+
+                        <div class="display-6 @(Model.LowStockProducts.Any()
+                             ? "text-danger"
+                             : "")">
+
+                            @Model.LowStockProducts.Count
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <div class="text-muted">
+                            Aktywne zamówienia
+                        </div>
+
+                        <div class="display-6">
+                            @Model.ActiveOrdersCount
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PRODUKTY Z NISKIM STANEM -->
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+                <h2 class="h5 mb-0">
+                    Produkty wymagające uzupełnienia
+                </h2>
+
+                <a asp-page="/Store/Products/Index"
+                   class="btn btn-sm btn-outline-primary">
+
+                    Mój magazyn
+
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Produkt</th>
+                            <th>SKU</th>
+                            <th>Aktualny stan</th>
+                            <th>Stan minimalny</th>
+                            <th>Brakująca ilość do minimum</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.LowStockProducts.Any())
+                        {
+                            @foreach (var item in Model.LowStockProducts)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Product.Name</strong>
+                                    </td>
+
+                                    <td>@item.Product.SKU</td>
+
+                                    <td class="text-danger fw-semibold">
+                                        @item.Quantity @item.Product.Unit
+                                    </td>
+
+                                    <td>
+                                        @item.MinimumQuantity @item.Product.Unit
+                                    </td>
+
+                                    <td>
+                                        @(item.MinimumQuantity - item.Quantity)
+                                        @item.Product.Unit
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center text-muted p-4">
+
+                                    Brak produktów wymagających uzupełnienia.
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- OSTATNIE ZAMÓWIENIA -->
+
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+                <h2 class="h5 mb-0">
+                    Ostatnie zamówienia
+                </h2>
+
+                <a asp-page="/Store/Orders/Index"
+                   class="btn btn-sm btn-outline-primary">
+
+                    Wszystkie zamówienia
+
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Numer</th>
+                            <th>Data</th>
+                            <th>Produkty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.RecentOrders.Any())
+                        {
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td>#@order.Id</td>
+
+                                    <td>
+                                        @(order.CreatedAtUtc
+                                            .ToLocalTime()
+                                            .ToString("dd.MM.yyyy HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @foreach (var item in order.Items)
+                                        {
+                                            <div>
+                                                @item.Product.Name –
+                                                @item.Quantity @item.Product.Unit
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (order.Status == OrderStatus.Placed)
+                                        {
+                                            <span class="badge bg-success">
+                                                Złożone
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Anulowane
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4"
+                                    class="text-center text-muted p-4">
+
+                                    Nie złożono jeszcze żadnych zamówień.
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>

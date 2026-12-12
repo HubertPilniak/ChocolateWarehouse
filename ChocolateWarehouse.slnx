@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ChocolateWarehouse.E2E.Tests/ChocolateWarehouse.E2E.Tests.csproj" />
+  <Project Path="ChocolateWarehouse.LoadTests/ChocolateWarehouse.LoadTests.csproj" />
+  <Project Path="ChocolateWarehouse.Tests/ChocolateWarehouse.Tests.csproj" Id="3d31326e-6dfc-498d-bf5b-e03ea2be0bbe" />
+  <Project Path="ChocolateWarehouse/ChocolateWarehouse.csproj" />
+</Solution>

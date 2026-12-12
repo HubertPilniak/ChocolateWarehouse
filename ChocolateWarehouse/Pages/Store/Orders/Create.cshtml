@@ -1,0 +1,108 @@
+﻿@page
+@model ChocolateWarehouse.Pages.Store.Orders.CreateModel
+
+@{
+    ViewData["Title"] = "Nowe zamówienie";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h1 class="h3">Nowe zamówienie</h1>
+
+        <p class="text-muted">
+            Wybierz produkty i określ zamawiane ilości.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Produkt</th>
+                                <th style="width: 180px">Ilość</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+
+                                        <select asp-for="Items[i].ProductId"
+                                                asp-items="Model.ProductOptions"
+                                                class="form-select">
+
+                                            <option value="0">
+                                                -- Wybierz produkt --
+                                            </option>
+
+                                        </select>
+
+                                    </td>
+
+                                    <td>
+
+                                        <input asp-for="Items[i].Quantity"
+                                               type="number"
+                                               min="0"
+                                               class="form-control"
+                                               placeholder="0" />
+
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                @if (!Model.ProductOptions.Any())
+                {
+                    <div class="alert alert-warning">
+                        Brak dostępnych produktów w ofercie.
+                    </div>
+                }
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@(!Model.ProductOptions.Any())">
+
+                        Złóż zamówienie
+
+                    </button>
+
+                    <a asp-page="./Index"
+                       class="btn btn-outline-secondary">
+
+                        Anuluj
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

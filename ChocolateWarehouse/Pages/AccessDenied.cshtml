@@ -1,0 +1,22 @@
+﻿@page
+@model ChocolateWarehouse.Pages.AccessDeniedModel
+
+@{
+    ViewData["Title"] = "Brak uprawnień";
+}
+
+<div class="container mt-5 text-center">
+
+    <h1 class="display-5">403</h1>
+
+    <h2 class="h4">Brak uprawnień</h2>
+
+    <p class="text-muted">
+        Twoje konto nie ma dostępu do tej części aplikacji.
+    </p>
+
+    <a asp-page="/Index" class="btn btn-primary">
+        Powrót do panelu
+    </a>
+
+</div>

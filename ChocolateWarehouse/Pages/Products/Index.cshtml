@@ -1,0 +1,116 @@
+﻿@page
+@model ChocolateWarehouse.Pages.Products.IndexModel
+
+@{
+    ViewData["Title"] = "Produkty";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="h3">Produkty</h1>
+
+            <p class="text-muted mb-0">
+                Lista produktów znajdujących się w systemie
+            </p>
+        </div>
+
+        <a asp-page="Create" class="btn btn-primary">
+            + Dodaj produkt
+        </a>
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success">
+            @Model.StatusMessage
+        </div>
+    }
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Nazwa</th>
+                            <th>Kod SKU</th>
+                            <th>Stan magazynowy</th>
+                            <th>Jednostka</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Products.Any())
+                        {
+                            @foreach (var product in Model.Products)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@product.Name</strong>
+
+                                        @if (!string.IsNullOrWhiteSpace(product.Description))
+                                        {
+                                            <div class="small text-muted">
+                                                @product.Description
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <td>@product.SKU</td>
+
+                                    <td>
+                                        <span>
+                                            @product.Quantity @product.Unit
+                                        </span>
+                                    </td>
+
+                                    <td>@product.Unit</td>
+
+                                    <td>
+                                        @if (product.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Aktywny
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Nieaktywny
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center text-muted p-4">
+
+                                    Brak produktów w bazie danych.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

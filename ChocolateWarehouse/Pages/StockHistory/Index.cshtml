@@ -1,0 +1,92 @@
+﻿@page
+@model ChocolateWarehouse.Pages.StockHistory.IndexModel
+
+@{
+    ViewData["Title"] = "Historia magazynowa";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h1 class="h3">Historia magazynowa</h1>
+
+        <p class="text-muted">
+            Wszystkie zarejestrowane zmiany stanów magazynowych.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Produkt</th>
+                        <th>Rodzaj operacji</th>
+                        <th>Zmiana</th>
+                        <th>Wykonał</th>
+                        <th>Zamówienie</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Movements.Any())
+                    {
+                        @foreach (var movement in Model.Movements)
+                        {
+                            <tr>
+                                <td>
+                                    @movement.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
+                                </td>
+
+                                <td>@movement.Product.Name</td>
+
+                                <td>
+                                    @IndexModel.MovementLabel(
+                                        movement.MovementType)
+                                </td>
+
+                                <td class="@(movement.QuantityChange > 0
+                                    ? "text-success fw-semibold"
+                                    : "text-danger fw-semibold")">
+
+                                    @(movement.QuantityChange > 0 ? "+" : "")
+                                    @movement.QuantityChange
+                                    @movement.Product.Unit
+
+                                </td>
+
+                                <td>@movement.PerformedBy</td>
+
+                                <td>
+                                    @(movement.OrderId.HasValue
+                                        ? $"#{movement.OrderId}"
+                                        : "-")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted p-4">
+
+                                Brak zarejestrowanych operacji.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

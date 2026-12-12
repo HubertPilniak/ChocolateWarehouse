@@ -1,0 +1,107 @@
+﻿@page
+@model ChocolateWarehouse.Pages.Production.CreateModel
+
+@{
+    ViewData["Title"] = "Przyjęcie produkcji";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+
+        <h1 class="h3">Przyjęcie produktów z produkcji</h1>
+
+        <p class="text-muted">
+            Zarejestruj wyprodukowaną ilość produktów
+            i zwiększ stan magazynowy.
+        </p>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                @if (!Model.ProductOptions.Any())
+                {
+                    <div class="alert alert-warning">
+                        Brak aktywnych produktów.
+                        Najpierw dodaj produkt do systemu.
+                    </div>
+                }
+
+                <div class="mb-3">
+
+                    <label asp-for="ProductId"
+                           class="form-label">
+                        Produkt
+                    </label>
+
+                    <select asp-for="ProductId"
+                            asp-items="Model.ProductOptions"
+                            class="form-select">
+
+                        <option value="">
+                            -- Wybierz produkt --
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="ProductId"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Quantity"
+                           class="form-label">
+                        Przyjmowana ilość
+                    </label>
+
+                    <input asp-for="Quantity"
+                           type="number"
+                           min="1"
+                           class="form-control"
+                           placeholder="Np. 100" />
+
+                    <span asp-validation-for="Quantity"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            disabled="@(!Model.ProductOptions.Any())">
+
+                        Zatwierdź przyjęcie
+                    </button>
+
+                    <a asp-page="/Index"
+                       class="btn btn-outline-secondary">
+                        Anuluj
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
